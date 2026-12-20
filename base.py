@@ -136,7 +136,8 @@ if __name__ == "__main__":
                 "runs": scores,
             }
             print(f"{model_name} | {task} :", results[f"{model_name}|{task}"])
-
+            with open("baseline_results.json", "w") as f:
+                json.dump(results, f, indent=2)
     ppl = gpt2_perplexity()
     results["gpt2|wikitext_ppl"] = ppl
     print(f"GPT-2 perplexité WikiText : {ppl:.2f}")
