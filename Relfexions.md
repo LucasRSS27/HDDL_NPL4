@@ -13,11 +13,11 @@ Sur des modèles d'encodeurs (types BERT), l'ordre des mots en lui-même a peu d
 - I/ Confirmation de l'indifférence à l'ordre des mots des encodeurs
   - A/ mélange de l'ordre des mots uniquement sur le test
   - B/ mélange au fine-tuning
-  - C/ Sans PE
+  - (C/ Sans PE)
 - II/ Test sur des modèles types décodeurs
   - A/ mélange de l'ordre des mots uniquement sur le test
   - B/ mélange au fine-tuning
-  - C/ sans PE
+  - (C/ sans PE)
 
 ### Sur quelles tâches :
 
