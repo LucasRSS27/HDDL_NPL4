@@ -25,3 +25,7 @@ Sur des modèles d'encodeurs (types BERT), l'ordre des mots en lui-même a peu d
 * RTE ou MNLI sous-échantillonné : inférence
 * CoLA : acceptabilité, tâche témoin
 * Perplexité de GPT-2 sur WikiText : ordonné vs perturbé
+
+### Métriques
+*  Accuracy (ou MCC pour CoLA), perplexité pour GPT-2
+* Chute relative : (score ordonné − score perturbé) / score ordonné
