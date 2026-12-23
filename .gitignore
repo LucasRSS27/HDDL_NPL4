@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Sorties d'entraînement Hugging Face
+out/
+
+# macOS
+.DS_Store
