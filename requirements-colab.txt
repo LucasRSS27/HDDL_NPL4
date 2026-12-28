@@ -1,0 +1,10 @@
+# Dépendances pour Colab (navigateur ou extension VS Code).
+# torch est déjà installé avec le support GPU dans le runtime Colab :
+# ne pas le réinstaller ici pour ne pas écraser la version CUDA.
+transformers>=4.46
+datasets
+accelerate
+scikit-learn
+pandas
+matplotlib
+numpy
