@@ -11,33 +11,55 @@ Dans quelle mesure les Transformers dépendent-ils de l’ordre des mots pour co
 
 ## Notre plan
 
-- **I/ Mesurer la dépendance à l’ordre des mots**
-  - Entraîner les modèles sur des phrases normales.
-  - Tester leurs performances avec des phrases de plus en plus mélangées.
-  - Comparer les encodeurs (BERT, DistilBERT) et le décodeur (GPT-2) (encodeurs peut-être réduit a DistilBERT pour des raisons de temps de calcul).
+- **I/ Mesurer la dépendance à l’ordre des mots : perturbation à l’inférence**
+  - On commence par entraîner les modèles sur des phrases dans leur ordre normal : c’est le *fine-tuning classique*.
+  - Une fois entraînés, on leur présente des phrases dont les mots ont été mélangés, sans réentraîner les modèles : c’est la phase d’*inférence* (le modèle fait ses prédictions sur de nouvelles données).
+  - On augmente progressivement le niveau de perturbation : 25 %, 50 % ou 100 % des mots déplacés.
+  - On compare les performances avant et après perturbation pour mesurer à quel point le modèle dépend de l’ordre appris.
+  - On compare plusieurs architectures : BERT et DistilBERT (encodeurs, peut-être qu'on ne fera que DistilBERT car BERT nécessite un trop grand temp d'execution) et GPT-2 (décodeur).
 
-- **II/ Vérifier si les tâches peuvent être résolues sans l’ordre des mots**
-  - Entraîner et tester les modèles sur des phrases mélangées.
-  - Comparer les résultats avec ceux obtenus sur des phrases normales.
-  - Utiliser TF-IDF comme baseline « sac de mots ».
+- **II/ Vérifier si les tâches peuvent être résolues sans l’ordre des mots : perturbation pendant le fine-tuning**
+  - Contrairement au protocole précédent, on mélange les phrases dès la phase d’entraînement (*fine-tuning*).
+  - Le modèle reçoit donc des phrases perturbées pendant son apprentissage, puis des phrases perturbées de la même manière pendant l’évaluation.
+  - On compare trois situations : entraînement et test sur des phrases normales, entraînement et test avec 50 % de mots déplacés, puis entraînement et test avec 100 % de mots déplacés.
+  - L’objectif est de savoir si le modèle peut apprendre à réaliser une tâche sans disposer de l’ordre original des mots.
+  - On compare les résultats avec ceux du protocole I :
+    - Si les performances restent bonnes, la tâche peut être résolue en s’appuyant principalement sur les mots présents.
+    - Si les performances chutent à l’inférence mais remontent après un fine-tuning perturbé, le modèle utilisait l’ordre par habitude, mais la tâche ne l’exige pas forcément.
+    - Si les performances restent faibles dans les deux cas, l’ordre des mots semble réellement nécessaire.
+  - On ajoute une baseline TF-IDF + régression logistique, qui représente une approche « sac de mots » : elle utilise les mots présents, mais pas leur ordre.
 
-- **III/ Étudier le rôle de l’encodage positionnel**
-  - Comparer des modèles avec et sans information positionnelle.
-  - Observer les différences entre encodeurs et décodeurs.
-  - Étudier également la perplexité de GPT-2 sur des phrases normales et mélangées.
+- **III/ Étudier le rôle de l’encodage positionnel (PE)**
+  - Les Transformers traitent les mots en parallèle. L’encodage positionnel (*Positional Encoding*, PE) leur apporte une information sur la position de chaque mot dans la phrase.
+  - On cherche à comprendre si cette information est indispensable pour exploiter l’ordre des mots.
+  - On compare des modèles avec et sans information positionnelle, en distinguant les encodeurs et les décodeurs.
+  - On étudie notamment GPT-2, qui utilise un masque causal : celui-ci peut fournir indirectement une information sur la position des mots, même sans PE explicite.
+  - On compare également la perplexité de GPT-2 sur WikiText avec des phrases normales et mélangées. La perplexité mesure l’incertitude du modèle lorsqu’il prédit le mot suivant : plus elle est élevée, plus la prédiction est difficile.
+  - **Attention :** si nous supprimons le PE d’un modèle pré-entraîné, cela ne revient pas à utiliser un modèle réellement entraîné sans PE. Cette expérience devra donc être présentée comme un proxy si nous ne disposons pas d'un modèle NoPE adapté.
+
+### Comment fonctionne le shuffle (mélange des mots) ?
+- Le *shuffle* consiste à modifier l’ordre des mots d’une phrase tout en conservant les mêmes mots.
+- On choisit aléatoirement un pourcentage de mots, puis on les permute entre eux.
+- **0 %** : aucun mot n’est déplacé, la phrase reste normale.
+- **25 %** : une petite partie des mots est sélectionnée et mélangée.
+- **50 %** : la moitié des mots est sélectionnée et mélangée.
+- **100 %** : tous les mots sont sélectionnés et mélangés : on obtient une phrase dont l’ordre est entièrement perturbé.
+- Le mélange est effectué avant la tokenisation, afin de perturber l’ordre des mots et non celui des sous-mots.
+- On utilise trois graines aléatoires (0, 1 et 2) pour répéter les expériences et limiter l'effet du hasard.
+- Pour RTE, qui comporte deux phrases, seule la deuxième phrase (*sentence2*) est mélangée.
 
 ### Sur quelles tâches :
-- **SST-2** : analyse de sentiment.
-- **RTE** : inférence entre deux phrases.
-- **CoLA** : acceptabilité grammaticale.
-- **WikiText** : évaluation de la perplexité de GPT-2.
+- **SST-2** : analyse de sentiment (positif ou négatif).
+- **RTE** : inférence entre deux phrases (déterminer si une phrase implique une autre).
+- **CoLA** : acceptabilité grammaticale (déterminer si une phrase est grammaticalement correcte).
+- **WikiText** : évaluation de la perplexité de GPT-2 sur du texte.
 
 ### Métriques :
 - Accuracy pour SST-2 et RTE.
 - MCC pour CoLA.
 - Perplexité pour GPT-2 sur WikiText.
 - Chute relative des performances lorsque l’ordre est perturbé.
-- Moyenne et écart-type sur trois graines aléatoires.
+- Moyenne et écart-type des résultats sur trois graines aléatoires.
 
 ### Sources bibliographiques principales :
 1. Pham et al. (2021), [*Out of Order: How Important Is The Sequential Order of Words in a Sentence in Natural Language Understanding Tasks?*](https://arxiv.org/abs/2012.15180)
